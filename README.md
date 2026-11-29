@@ -68,15 +68,17 @@ Pipe ends get a copper cap.
 
 ## Recipes
 
-| Result | Recipe |
-|--------|--------|
-| 8 Copper Pipes | 3 copper ingots (top row), 3 glass (middle row), 3 copper ingots (bottom row) |
-| Outlet Connector | hopper above any copper pipe |
-| Inlet Connector | any copper pipe above a hopper |
-| Sorting Card | paper + copper ingot (shapeless) |
-| 2 Sorting Cards (copy) | sorting card + paper (shapeless) |
-| Pipe Wrench | copper ingots: `C C` / ` C ` / ` C ` |
-| Waxed pipe | pipe + honeycomb (shapeless) |
+Crafting grids for every item: **[docs/RECIPES.md](docs/RECIPES.md)**.
+
+| Result | Ingredients |
+|--------|-------------|
+| 8 Copper Pipes | 6 copper ingots + 3 glass |
+| Outlet Connector | hopper above a copper pipe |
+| Inlet Connector | copper pipe above a hopper |
+| Sorting Card | paper + copper ingot |
+| 2 Sorting Cards (copy) | sorting card + paper |
+| Pipe Wrench | 4 copper ingots |
+| Waxed pipe | pipe + honeycomb |
 
 ## Settings
 
