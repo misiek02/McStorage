@@ -7,9 +7,9 @@ import javax.imageio.ImageIO;
  * (then java tools/GenIcon.java to re-render the mod icon from them).
  *
  * <p>Colour ramps use the same tones as the vanilla copper blocks of each oxidation stage, so pipes sit well
- * next to them. Pipe models sample the 8x8 centre of the frame texture (pixels 4..11): the frame is a 2-pixel
- * bevelled band on rows/columns 4-5 and 10-11, running across the whole texture because arm and item faces
- * sample longer strips of it.
+ * next to them. The frame is a 2-pixel bevelled band on rows/columns 4-5 and 10-11. Junction and end faces
+ * sample the 8x8 centre (a square frame); arms, straight pipes and the item sample columns 6..9 only, so they
+ * show just the two bands running along the pipe.
  */
 public class GenTextures {
 	static final String BLOCK = "src/main/resources/assets/copperpipes/textures/block/";
@@ -98,18 +98,12 @@ public class GenTextures {
 		return c[2];
 	}
 
-	/** Very faint cyan glass with a diagonal glint across the 4x4 window (pixels 6..9); mostly see-through. */
+	/** Plain, very faint cyan glass: an even tint, no highlights, so the items inside stay the focus. */
 	static BufferedImage glass() {
 		BufferedImage img = image();
 		for (int y = 0; y < 16; y++) {
 			for (int x = 0; x < 16; x++) {
-				int argb = 0x1CD0EAE9;
-				int wx = x - 6, wy = y - 6;
-				if (wy >= 0 && wy <= 3 && wx >= 0 && wx <= 3) {
-					if (wx + wy == 2) argb = 0x88FFFFFF;
-					else if (wx + wy == 3) argb = 0x44FFFFFF;
-				}
-				img.setRGB(x, y, argb);
+				img.setRGB(x, y, 0x26D0EAE9);
 			}
 		}
 		return img;
