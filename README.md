@@ -119,12 +119,13 @@ Stored in `config/copperpipes-client.json`.
 | Command | Who | |
 |---------|-----|---|
 | `/copperpipes demo` | operators | builds a looping showcase sorting system next to you |
+| `/copperpipes chain` | operators | builds 4 barrels linked only by touching connectors, to test sorting without pipes |
 | `/copperpipes stats` | operators | pipe system cost (ms per tick), networks, awake outlets, items in transit |
 | `/copperpipes stress <rigs> <length>` | operators | builds load-test rigs where items circulate forever |
 | `/cpconfig [distance\|max\|render ...]` | anyone (client) | opens the settings screen or changes a setting |
 | `/cpfps [seconds]` | anyone (client) | measures average / min / max FPS |
 
-`demo` and `stress` overwrite blocks where they build; use them on empty, flat ground.
+`demo`, `chain` and `stress` overwrite blocks where they build; use them on empty, flat ground.
 
 ## Performance
 

@@ -19,6 +19,7 @@ import net.minecraft.world.level.block.entity.BarrelBlockEntity;
 import net.minecraft.world.level.block.state.BlockState;
 import pl.misiek.copperpipes.block.ConnectorBlock;
 import pl.misiek.copperpipes.block.PipeConnections;
+import pl.misiek.copperpipes.card.SortingCard;
 import pl.misiek.copperpipes.network.PipeNetworkManager;
 import pl.misiek.copperpipes.network.PipeNetworks;
 import pl.misiek.copperpipes.registry.ModBlocks;
@@ -29,6 +30,8 @@ import pl.misiek.copperpipes.registry.ModBlocks;
  * <li>{@code /copperpipes stats} - pipe system cost in this dimension: ms per tick, networks, outlets, items.</li>
  * <li>{@code /copperpipes stress <rigs> <length>} - builds test rigs next to you in which items circulate forever
  *     between two barrels, to put load on the pipe system.</li>
+ * <li>{@code /copperpipes demo} - showcase sorting system (see {@link DemoBuilder}).</li>
+ * <li>{@code /copperpipes chain} - row of barrels linked only by touching connectors, for testing pass-through.</li>
  * </ul>
  */
 public final class CopperPipesCommand {
@@ -43,6 +46,7 @@ public final class CopperPipesCommand {
 						.requires(Commands.hasPermission(Commands.LEVEL_GAMEMASTERS))
 						.then(Commands.literal("stats").executes(CopperPipesCommand::stats))
 						.then(Commands.literal("demo").executes(context -> DemoBuilder.build(context.getSource())))
+						.then(Commands.literal("chain").executes(CopperPipesCommand::chain))
 						.then(Commands.literal("stress")
 								.then(Commands.argument("rigs", IntegerArgumentType.integer(1, 64))
 										.then(Commands.argument("length", IntegerArgumentType.integer(1, 64))
@@ -121,6 +125,41 @@ public final class CopperPipesCommand {
 		int outlets = rigs * 2;
 		source.sendSuccess(() -> Component.translatable("commands.copperpipes.stress", rigs, length, outlets), true);
 		return outlets;
+	}
+
+	/**
+	 * Four barrels in a row along +x, connectors on top touching each other, no pipes:
+	 * <pre>
+	 *   [outlet] [inlet, no card] [inlet: stone] [inlet: dirt]
+	 *   [input ] [overflow      ] [stone       ] [dirt       ]
+	 * </pre>
+	 * Stone and dirt have to pass through the nearer inlets to reach their barrels.
+	 */
+	private static int chain(CommandContext<CommandSourceStack> context) {
+		CommandSourceStack source = context.getSource();
+		ServerLevel level = source.getLevel();
+		BlockPos origin = BlockPos.containing(source.getPosition()).east(2);
+		String[] names = {"input", "overflow", "chain_stone", "chain_dirt"};
+		List<BlockPos> connectable = new ArrayList<>();
+		for (int i = 0; i < names.length; i++) {
+			DemoBuilder.barrel(level, origin.east(i), names[i]);
+			Block block = i == 0 ? ModBlocks.OUTLET_CONNECTOR : ModBlocks.INLET_CONNECTOR;
+			place(level, connectable, origin.east(i).above(), connector(block, Direction.DOWN));
+		}
+		for (BlockPos pos : connectable) {
+			level.setBlock(pos, PipeConnections.withConnections(level, pos, level.getBlockState(pos)), Block.UPDATE_ALL);
+		}
+		DemoBuilder.setCard(level, origin.east(2).above(), new SortingCard(List.of("minecraft:stone"), 0, false));
+		DemoBuilder.setCard(level, origin.east(3).above(), new SortingCard(List.of("minecraft:dirt"), 0, false));
+
+		if (level.getBlockEntity(origin) instanceof BarrelBlockEntity input) {
+			input.setItem(0, new ItemStack(Items.STONE, 32));
+			input.setItem(1, new ItemStack(Items.DIRT, 32));
+			input.setItem(2, new ItemStack(Items.COBBLESTONE, 32));
+			input.setChanged();
+		}
+		source.sendSuccess(() -> Component.translatable("commands.copperpipes.chain"), true);
+		return 1;
 	}
 
 	private static BlockState connector(Block block, Direction facing) {

@@ -172,17 +172,25 @@ public final class DemoBuilder {
 	}
 
 	private void setCard(BlockPos inlet, Category category) {
-		if (this.level.getBlockEntity(inlet) instanceof InletBlockEntity inletEntity) {
+		setCard(this.level, inlet, new SortingCard(category.rules(), category.priority(), false));
+	}
+
+	static void setCard(ServerLevel level, BlockPos inlet, SortingCard data) {
+		if (level.getBlockEntity(inlet) instanceof InletBlockEntity inletEntity) {
 			ItemStack card = new ItemStack(ModItems.SORTING_CARD);
-			card.set(ModComponents.SORTING_CARD, new SortingCard(category.rules(), category.priority(), false));
+			card.set(ModComponents.SORTING_CARD, data);
 			inletEntity.setCard(card);
 		}
 	}
 
-	/** A barrel named after its category, so opening it shows what it collects. */
 	private void barrel(BlockPos pos, String key) {
-		this.level.setBlock(pos, Blocks.BARREL.defaultBlockState(), Block.UPDATE_ALL);
-		if (this.level.getBlockEntity(pos) instanceof BarrelBlockEntity barrel) {
+		barrel(this.level, pos, key);
+	}
+
+	/** A barrel named after its category, so opening it shows what it collects. */
+	static void barrel(ServerLevel level, BlockPos pos, String key) {
+		level.setBlock(pos, Blocks.BARREL.defaultBlockState(), Block.UPDATE_ALL);
+		if (level.getBlockEntity(pos) instanceof BarrelBlockEntity barrel) {
 			ItemStack named = new ItemStack(Items.BARREL);
 			named.set(DataComponents.CUSTOM_NAME, Component.translatable("demo.copperpipes." + key));
 			barrel.applyComponentsFromItemStack(named);
