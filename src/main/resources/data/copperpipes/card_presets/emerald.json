@@ -1,0 +1,11 @@
+{
+  "name": {
+    "translate": "preset.copperpipes.emerald"
+  },
+  "icon": "minecraft:emerald",
+  "rules": [
+    "#c:gems/emerald",
+    "#c:storage_blocks/emerald",
+    "#c:ores/emerald"
+  ]
+}

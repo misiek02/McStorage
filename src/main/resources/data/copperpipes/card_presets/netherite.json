@@ -1,0 +1,12 @@
+{
+  "name": {
+    "translate": "preset.copperpipes.netherite"
+  },
+  "icon": "minecraft:netherite_ingot",
+  "rules": [
+    "#c:ingots/netherite",
+    "#c:storage_blocks/netherite",
+    "#c:ores/netherite_scrap",
+    "minecraft:netherite_scrap"
+  ]
+}

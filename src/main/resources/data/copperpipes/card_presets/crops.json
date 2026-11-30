@@ -1,0 +1,10 @@
+{
+  "name": {
+    "translate": "preset.copperpipes.crops"
+  },
+  "icon": "minecraft:wheat",
+  "rules": [
+    "#c:crops",
+    "#c:seeds"
+  ]
+}

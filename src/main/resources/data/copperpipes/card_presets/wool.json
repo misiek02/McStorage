@@ -1,0 +1,10 @@
+{
+  "name": {
+    "translate": "preset.copperpipes.wool"
+  },
+  "icon": "minecraft:white_wool",
+  "rules": [
+    "#minecraft:wool",
+    "#minecraft:wool_carpets"
+  ]
+}

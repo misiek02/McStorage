@@ -1,0 +1,14 @@
+{
+  "name": {
+    "translate": "preset.copperpipes.stone"
+  },
+  "icon": "minecraft:cobblestone",
+  "rules": [
+    "#c:stones",
+    "#c:cobblestones",
+    "#c:gravels",
+    "#c:sands",
+    "#minecraft:dirt",
+    "#c:netherracks"
+  ]
+}

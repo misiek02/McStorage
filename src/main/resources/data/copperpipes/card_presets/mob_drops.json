@@ -1,0 +1,19 @@
+{
+  "name": {
+    "translate": "preset.copperpipes.mob_drops"
+  },
+  "icon": "minecraft:bone",
+  "rules": [
+    "#c:bones",
+    "#c:strings",
+    "#c:gunpowders",
+    "#c:slime_balls",
+    "#c:ender_pearls",
+    "#c:feathers",
+    "#c:leathers",
+    "#c:rods/blaze",
+    "minecraft:rotten_flesh",
+    "minecraft:spider_eye",
+    "minecraft:phantom_membrane"
+  ]
+}

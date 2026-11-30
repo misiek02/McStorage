@@ -1,0 +1,14 @@
+{
+  "name": {
+    "translate": "preset.copperpipes.iron"
+  },
+  "icon": "minecraft:iron_ingot",
+  "rules": [
+    "#c:ingots/iron",
+    "#c:nuggets/iron",
+    "#c:storage_blocks/iron",
+    "#c:raw_materials/iron",
+    "#c:storage_blocks/raw_iron",
+    "#c:ores/iron"
+  ]
+}

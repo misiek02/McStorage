@@ -1,0 +1,10 @@
+{
+  "name": {
+    "translate": "preset.copperpipes.ores"
+  },
+  "icon": "minecraft:iron_ore",
+  "rules": [
+    "#c:ores",
+    "#c:raw_materials"
+  ]
+}

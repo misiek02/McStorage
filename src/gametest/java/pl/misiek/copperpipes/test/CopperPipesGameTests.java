@@ -18,6 +18,8 @@ import pl.misiek.copperpipes.block.PipeConnections;
 import pl.misiek.copperpipes.block.entity.InletBlockEntity;
 import pl.misiek.copperpipes.card.CardCopyRecipe;
 import pl.misiek.copperpipes.card.CardFilter;
+import pl.misiek.copperpipes.card.CardPreset;
+import pl.misiek.copperpipes.card.CardPresets;
 import pl.misiek.copperpipes.card.SortingCard;
 import pl.misiek.copperpipes.item.PipeWrenchItem;
 import pl.misiek.copperpipes.command.DemoBuilder;
@@ -186,6 +188,44 @@ public class CopperPipesGameTests {
 		helper.assertTrue(CardFilter.Rule.of(CardFilter.Rule.Kind.ITEM, "Zle", false).isEmpty(), "upper case is not a valid id");
 		helper.assertTrue(CardFilter.Rule.of(CardFilter.Rule.Kind.MOD, "minecraft", false).orElseThrow().exists(), "the minecraft mod exists");
 		helper.assertFalse(CardFilter.Rule.of(CardFilter.Rule.Kind.TAG, "minecraft:nope", false).orElseThrow().exists(), "unknown tag does not exist");
+		helper.succeed();
+	}
+
+	@GameTest
+	public void goldPresetSortsGoldButNotGoldTools(GameTestHelper helper) {
+		CardPreset gold = CardPresets.all().stream()
+				.filter(preset -> preset.icon().value() == Items.GOLD_INGOT)
+				.findFirst().orElseThrow(() -> helper.assertionException("the gold preset should be loaded"));
+		SortingCard card = new SortingCard(gold.rules(), 0, false);
+		CardFilter filter = CardFilter.compile(card);
+		for (Item item : List.of(Items.GOLD_INGOT, Items.GOLD_NUGGET, Items.GOLD_BLOCK, Items.RAW_GOLD, Items.GOLD_ORE)) {
+			helper.assertTrue(filter.matches(item), item + " should pass the gold preset");
+		}
+		for (Item item : List.of(Items.GOLDEN_PICKAXE, Items.GOLDEN_SWORD, Items.GOLDEN_HELMET, Items.IRON_INGOT)) {
+			helper.assertFalse(filter.matches(item), item + " should not pass the gold preset");
+		}
+		helper.succeed();
+	}
+
+	@GameTest
+	public void explainAgreesWithMatches(GameTestHelper helper) {
+		List<SortingCard> cards = List.of(
+				new SortingCard(List.of("#minecraft:logs", "!minecraft:birch_log"), 0, false),
+				new SortingCard(List.of("#minecraft:logs", "!minecraft:birch_log"), 0, true),
+				new SortingCard(List.of("!minecraft:dirt"), 0, false),
+				SortingCard.EMPTY);
+		List<Item> items = List.of(Items.OAK_LOG, Items.BIRCH_LOG, Items.DIRT, Items.STONE);
+		for (SortingCard card : cards) {
+			CardFilter filter = CardFilter.compile(card);
+			for (Item item : items) {
+				helper.assertTrue(CardFilter.explain(card, item).passes() == filter.matches(item), "explain and matches disagree on " + item + " for " + card);
+			}
+		}
+		CardFilter.Verdict birch = CardFilter.explain(cards.get(0), Items.BIRCH_LOG);
+		helper.assertTrue(birch.rule() != null && birch.rule().negated(), "birch log should be decided by the exclusion");
+		CardFilter.Verdict oak = CardFilter.explain(cards.get(0), Items.OAK_LOG);
+		helper.assertTrue(oak.rule() != null && oak.rule().value().equals("minecraft:logs"), "oak log should be decided by the logs tag");
+		helper.assertTrue(CardFilter.explain(cards.get(0), Items.STONE).rule() == null, "no rule decides stone");
 		helper.succeed();
 	}
 

@@ -1,0 +1,12 @@
+{
+  "name": {
+    "translate": "preset.copperpipes.coal"
+  },
+  "icon": "minecraft:coal",
+  "rules": [
+    "minecraft:coal",
+    "minecraft:charcoal",
+    "#c:storage_blocks/coal",
+    "#c:ores/coal"
+  ]
+}

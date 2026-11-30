@@ -1,0 +1,11 @@
+{
+  "name": {
+    "translate": "preset.copperpipes.lapis"
+  },
+  "icon": "minecraft:lapis_lazuli",
+  "rules": [
+    "#c:gems/lapis",
+    "#c:storage_blocks/lapis",
+    "#c:ores/lapis"
+  ]
+}

@@ -1,0 +1,14 @@
+{
+  "name": {
+    "translate": "preset.copperpipes.copper"
+  },
+  "icon": "minecraft:copper_ingot",
+  "rules": [
+    "#c:ingots/copper",
+    "#c:nuggets/copper",
+    "#c:storage_blocks/copper",
+    "#c:raw_materials/copper",
+    "#c:storage_blocks/raw_copper",
+    "#c:ores/copper"
+  ]
+}

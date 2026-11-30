@@ -15,7 +15,9 @@ containers, event-driven outlets and a cached pipe network.
 - **Inlet connector**: puts items into the container it is attached to. Holds one **sorting card**; an inlet
   without a card is an **overflow** inlet and takes whatever nothing else wants.
 - **Sorting cards** with an editor: rules by **item**, **tag** (e.g. all logs) or **mod**, exclusions,
-  priority 0-9, whitelist/blacklist, autocomplete, and a slot that shows any item's tags.
+  priority 0-9, whitelist/blacklist, autocomplete, ready-made **presets** (gold, iron, ores, wood, food, tools…),
+  a live preview of every item the card lets through, and a test slot that shows any item's tags and whether
+  it passes.
 - **Visible items**: stacks are animated travelling through the glass, with the server's real timing.
 - **Pipe wrench**: disconnect/reconnect a pipe side, rotate connectors, sneak to pick blocks up.
 - Works with any container that supports the Fabric Transfer API (chests, barrels, furnaces, modded storage).
@@ -51,9 +53,29 @@ checked against the game), then press **Add** or **Exclude**.
 - **Exclude** (shown as NOT): never these items, even if another rule matches.
 - **Priority 0-9**: higher priority chests are filled first.
 - **Blacklist** flips the card: it accepts everything except what its rules match.
-- Click an item into the grey slot to see its id, mod and tags as suggestions.
+- Click an item into the grey slot to see its id, mod and tags as suggestions, and whether the card lets it
+  through (✔/✘ and the rule that decided). Shift-click a suggestion to add it as a rule at once.
+- **Presets** adds a ready-made set of rules, e.g. *Gold* = gold ingots, nuggets, blocks, raw gold and ores
+  (but not golden tools). Rules already on the card stay.
+- The panel beside the editor lists every item the card currently lets through.
 - Card + paper = two copies of the card. Editing a stack of cards changes only one of them.
 - The `?` button next to the editor opens a legend.
+
+#### Your own presets
+
+Presets come from datapacks, so a modpack or a world can add its own: put a file in
+`data/<namespace>/card_presets/<name>.json` and run `/reload`.
+
+```json
+{
+  "name": "Smelting fuel",
+  "icon": "minecraft:coal",
+  "rules": ["minecraft:coal", "minecraft:charcoal", "#minecraft:logs", "!minecraft:birch_log"]
+}
+```
+
+`name` is a text component (a plain string, or `{"translate": "..."}`); `rules` use the stored rule syntax:
+`#tag`, `namespace:item`, `@modid`, and `!` in front to exclude.
 
 ### Pipe wrench
 

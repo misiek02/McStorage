@@ -1,0 +1,11 @@
+{
+  "name": {
+    "translate": "preset.copperpipes.redstone"
+  },
+  "icon": "minecraft:redstone",
+  "rules": [
+    "#c:dusts/redstone",
+    "#c:storage_blocks/redstone",
+    "#c:ores/redstone"
+  ]
+}

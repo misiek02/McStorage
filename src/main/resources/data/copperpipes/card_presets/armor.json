@@ -1,0 +1,9 @@
+{
+  "name": {
+    "translate": "preset.copperpipes.armor"
+  },
+  "icon": "minecraft:iron_chestplate",
+  "rules": [
+    "#c:armors"
+  ]
+}

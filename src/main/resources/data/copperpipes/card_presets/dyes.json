@@ -1,0 +1,9 @@
+{
+  "name": {
+    "translate": "preset.copperpipes.dyes"
+  },
+  "icon": "minecraft:red_dye",
+  "rules": [
+    "#c:dyes"
+  ]
+}

@@ -1,0 +1,11 @@
+{
+  "name": {
+    "translate": "preset.copperpipes.diamond"
+  },
+  "icon": "minecraft:diamond",
+  "rules": [
+    "#c:gems/diamond",
+    "#c:storage_blocks/diamond",
+    "#c:ores/diamond"
+  ]
+}

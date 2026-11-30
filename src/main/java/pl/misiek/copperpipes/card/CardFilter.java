@@ -60,6 +60,42 @@ public final class CardFilter {
 		return this.priority;
 	}
 
+	/**
+	 * Why a card lets an item through or not, for the card editor's test slot.
+	 *
+	 * @param passes whether the card accepts the item; always equal to {@link #matches} of the compiled card
+	 * @param rule   the rule that decided, or null when no rule matched the item
+	 */
+	public record Verdict(boolean passes, Rule rule) {
+	}
+
+	/** Same decision as {@link #matches}, but also names the deciding rule: an exclusion first, then a positive rule. */
+	public static Verdict explain(SortingCard card, Item item) {
+		Rule positive = null;
+		boolean hasPositiveRule = false;
+		boolean hasExclusion = false;
+		for (String raw : card.rules()) {
+			Optional<Rule> parsed = Rule.parse(raw);
+			if (parsed.isEmpty()) {
+				continue;
+			}
+			Rule rule = parsed.get();
+			if (rule.negated()) {
+				hasExclusion = true;
+				if (rule.test(item)) {
+					return new Verdict(card.blacklist(), rule);
+				}
+			} else {
+				hasPositiveRule = true;
+				if (positive == null && rule.test(item)) {
+					positive = rule;
+				}
+			}
+		}
+		boolean result = hasPositiveRule ? positive != null : hasExclusion;
+		return new Verdict(card.blacklist() != result, positive);
+	}
+
 	/** One parsed rule. */
 	public record Rule(Kind kind, String value, boolean negated) {
 		public enum Kind {
@@ -133,6 +169,16 @@ public final class CardFilter {
 		public Component describe() {
 			Component kindName = Component.translatable(this.kind.translationKey());
 			return Component.translatable(this.negated ? "gui.copperpipes.rule.exclude" : "gui.copperpipes.rule.include", kindName, this.value);
+		}
+
+		/** Whether this rule names the item (ignores {@link #negated}). */
+		public boolean test(Item item) {
+			Identifier id = BuiltInRegistries.ITEM.getKey(item);
+			return switch (this.kind) {
+				case ITEM -> id.toString().equals(this.value);
+				case TAG -> item.builtInRegistryHolder().is(TagKey.create(Registries.ITEM, Identifier.parse(this.value)));
+				case MOD -> id.getNamespace().equals(this.value);
+			};
 		}
 
 		void expandInto(Set<Item> items) {

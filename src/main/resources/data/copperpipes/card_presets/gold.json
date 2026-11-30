@@ -1,0 +1,14 @@
+{
+  "name": {
+    "translate": "preset.copperpipes.gold"
+  },
+  "icon": "minecraft:gold_ingot",
+  "rules": [
+    "#c:ingots/gold",
+    "#c:nuggets/gold",
+    "#c:storage_blocks/gold",
+    "#c:raw_materials/gold",
+    "#c:storage_blocks/raw_gold",
+    "#c:ores/gold"
+  ]
+}
