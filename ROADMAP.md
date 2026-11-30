@@ -1,6 +1,6 @@
 # Roadmap
 
-Released: **0.1.0** (all 10 original milestones), **0.1.1** (card presets and match preview), **0.1.2** (items pass through connectors). Ideas below are grouped by release and ordered by value;
+Released: **0.1.0** (all 10 original milestones), **0.1.1** (card presets and match preview), **0.1.2** (items pass through connectors), **0.1.3** (presets split into raw materials and products). Ideas below are grouped by release and ordered by value;
 nothing here is final.
 
 ## 0.2.0 — Control and insight
