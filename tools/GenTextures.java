@@ -3,73 +3,249 @@ import java.io.File;
 import javax.imageio.ImageIO;
 
 /**
- * Generates PLACEHOLDER 16x16 textures (to be replaced with real art later).
- * Run from the repo root: java tools/GenTextures.java
+ * Generates the mod's 16x16 textures. Run from the repo root: java tools/GenTextures.java
+ * (then java tools/GenIcon.java to re-render the mod icon from them).
  *
- * Pipe models sample the 8x8 centre of the frame texture (pixels 4..11), so the frame lines sit on
- * rows/columns 4 and 11 and run across the whole texture (arm and item faces sample longer strips).
+ * <p>Colour ramps use the same tones as the vanilla copper blocks of each oxidation stage, so pipes sit well
+ * next to them. Pipe models sample the 8x8 centre of the frame texture (pixels 4..11): the frame is a 2-pixel
+ * bevelled band on rows/columns 4-5 and 10-11, running across the whole texture because arm and item faces
+ * sample longer strips of it.
  */
 public class GenTextures {
-	static final String DIR = "src/main/resources/assets/copperpipes/textures/block/";
-	static final int COPPER_LIGHT = 0xE0805A;
-	static final int COPPER_DARK = 0xB4532F;
-	static final int ARROW = 0xF6B48C;
+	static final String BLOCK = "src/main/resources/assets/copperpipes/textures/block/";
+	static final String ITEM = "src/main/resources/assets/copperpipes/textures/item/";
+
+	/** Darkest to brightest: outline, dark, mid, light, highlight. */
+	static final int[] COPPER = {0x904931, 0xA75A40, 0xC26B4C, 0xD67B5B, 0xEE9A7E};
+	static final int[] EXPOSED = {0x796454, 0x947661, 0xA87762, 0xBA8277, 0xD8A196};
+	static final int[] WEATHERED = {0x497164, 0x6C975C, 0x64A077, 0x7AB799, 0x9FD2B6};
+	static final int[] OXIDIZED = {0x3B6655, 0x4C9484, 0x53A178, 0x6EC59F, 0x98DDBE};
+
+	/** Arrow colours on connectors: orange = items leave the container, blue = items go in. */
+	static final int[] OUT_ARROW = {0x8A4A12, 0xFFB43C, 0xFFE29A};
+	static final int[] IN_ARROW = {0x1F5E73, 0x4FC3E0, 0xB4F0FF};
 
 	public static void main(String[] args) throws Exception {
-		new File(DIR).mkdirs();
-		write(frame(COPPER_LIGHT, COPPER_DARK), "copper_pipe_frame");
-		write(frame(0xBE9B83, 0x8E6E5A), "exposed_copper_pipe_frame");
-		write(frame(0x86B98A, 0x56875A), "weathered_copper_pipe_frame");
-		write(frame(0x6FC3A4, 0x3F8A6E), "oxidized_copper_pipe_frame");
-		glass("copper_pipe_glass");
-		sortingCard();
-		wrench();
+		new File(BLOCK).mkdirs();
+		new File(ITEM).mkdirs();
+		write(frame(COPPER), BLOCK, "copper_pipe_frame");
+		write(frame(EXPOSED), BLOCK, "exposed_copper_pipe_frame");
+		write(frame(WEATHERED), BLOCK, "weathered_copper_pipe_frame");
+		write(frame(OXIDIZED), BLOCK, "oxidized_copper_pipe_frame");
+		write(glass(), BLOCK, "copper_pipe_glass");
 
-		// Connector body sides: frame + arrow. Models map "left" in the _h texture and "up" in the _v texture
+		// Connector body sides: frame band + arrow. Models map "left" in the _h texture and "up" in the _v texture
 		// towards the attached container, so the inlet arrow points there and the outlet arrow points away.
-		BufferedImage towardContainer = arrowLeft();
-		BufferedImage awayFromContainer = mirror(towardContainer);
-		write(towardContainer, "inlet_connector_arrow_h");
-		write(transpose(towardContainer), "inlet_connector_arrow_v");
-		write(awayFromContainer, "outlet_connector_arrow_h");
-		write(transpose(awayFromContainer), "outlet_connector_arrow_v");
+		BufferedImage inlet = arrowLeft(IN_ARROW);
+		BufferedImage outlet = mirror(arrowLeft(OUT_ARROW));
+		write(inlet, BLOCK, "inlet_connector_arrow_h");
+		write(transpose(inlet), BLOCK, "inlet_connector_arrow_v");
+		write(outlet, BLOCK, "outlet_connector_arrow_h");
+		write(transpose(outlet), BLOCK, "outlet_connector_arrow_v");
+
+		write(sortingCard(), ITEM, "sorting_card");
+		write(wrench(), ITEM, "pipe_wrench");
 	}
 
-	/** Copper edge lines: light on rows/cols 4, dark on rows/cols 11, transparent elsewhere (cutout). */
-	static BufferedImage frame(int light, int dark) {
-		BufferedImage img = new BufferedImage(16, 16, BufferedImage.TYPE_INT_ARGB);
+	// ---------------------------------------------------------------- pipes
+
+	/**
+	 * Bevelled frame: the top/left band is lit (highlight then light), the bottom/right band is shaded (dark then
+	 * outline). Where bands cross there is a rivet. A little deterministic noise breaks up the flat bands.
+	 */
+	static BufferedImage frame(int[] c) {
+		BufferedImage img = image();
 		for (int y = 0; y < 16; y++) {
 			for (int x = 0; x < 16; x++) {
-				int argb = 0;
-				if (x == 11 || y == 11) argb = 0xFF000000 | dark;
-				if (x == 4 || y == 4) argb = 0xFF000000 | light;
+				int tx = band(x), ty = band(y);
+				if (tx < 0 && ty < 0) {
+					continue; // window: the glass shows here
+				}
+				int tone;
+				if (tx >= 0 && ty >= 0) {
+					tone = rivet(x, y, c);
+				} else {
+					tone = tx >= 0 ? tx : ty;
+					// Noise only on the inner two tones, so the outline and highlight stay clean lines.
+					if ((tone == 2 || tone == 3) && hash(x, y) % 5 == 0) {
+						tone += hash(y, x) % 2 == 0 ? 1 : -1;
+					}
+					tone = c[tone];
+				}
+				img.setRGB(x, y, 0xFF000000 | tone);
+			}
+		}
+		return img;
+	}
+
+	/** Tone index for a row/column inside a band, or -1 outside: 4 → highlight, 5 → mid, 10 → dark, 11 → outline. */
+	static int band(int i) {
+		return switch (i) {
+			case 4 -> 4;
+			case 5 -> 2;
+			case 10 -> 1;
+			case 11 -> 0;
+			default -> -1;
+		};
+	}
+
+	/** 2x2 rivet where two bands cross: bright top-left pixel, dark bottom-right, like a domed head. */
+	static int rivet(int x, int y, int[] c) {
+		boolean left = x == 4 || x == 10;
+		boolean top = y == 4 || y == 10;
+		if (left && top) return c[4];
+		if (!left && !top) return c[0];
+		return c[2];
+	}
+
+	/** Very faint cyan glass with a diagonal glint across the 4x4 window (pixels 6..9); mostly see-through. */
+	static BufferedImage glass() {
+		BufferedImage img = image();
+		for (int y = 0; y < 16; y++) {
+			for (int x = 0; x < 16; x++) {
+				int argb = 0x1CD0EAE9;
+				int wx = x - 6, wy = y - 6;
+				if (wy >= 0 && wy <= 3 && wx >= 0 && wx <= 3) {
+					if (wx + wy == 2) argb = 0x88FFFFFF;
+					else if (wx + wy == 3) argb = 0x44FFFFFF;
+				}
 				img.setRGB(x, y, argb);
 			}
 		}
 		return img;
 	}
 
-	/** Horizontal frame lines (rows 4 and 11) with an arrow pointing left in between. */
-	static BufferedImage arrowLeft() {
-		BufferedImage img = new BufferedImage(16, 16, BufferedImage.TYPE_INT_ARGB);
+	/** Copper band on rows 4-5 and 10-11, with an arrow pointing left between them (rows 6-9). */
+	static BufferedImage arrowLeft(int[] a) {
+		BufferedImage img = image();
 		for (int x = 0; x < 16; x++) {
-			img.setRGB(x, 4, 0xFF000000 | COPPER_LIGHT);
-			img.setRGB(x, 11, 0xFF000000 | COPPER_DARK);
+			for (int y : new int[] {4, 5, 10, 11}) {
+				img.setRGB(x, y, 0xFF000000 | COPPER[band(y)]);
+			}
 		}
-		int arrow = 0xFF000000 | ARROW;
-		// Small 4x4 arrow centred on the face.
-		img.setRGB(6, 7, arrow);
-		img.setRGB(6, 8, arrow);
-		for (int y = 6; y <= 9; y++) img.setRGB(7, y, arrow);
-		for (int x = 8; x <= 9; x++) {
-			img.setRGB(x, 7, arrow);
-			img.setRGB(x, 8, arrow);
+		// Rows 6-9 lie between the bands; the arrow head also covers the inner band rows 5 and 10, so it can be a
+		// real triangle: tip at column 3, head 6 rows tall, shaft on rows 7-8 up to column 11.
+		String[] fit = {
+				"...o......",
+				"..oh......",
+				".ohhhhhhhh",
+				".mmmmmmmmo",
+				"..om......",
+				"...o......"};
+		for (int r = 0; r < fit.length; r++) {
+			for (int col = 0; col < fit[r].length(); col++) {
+				int rgb = switch (fit[r].charAt(col)) {
+					case 'o' -> a[0];
+					case 'm' -> a[1];
+					case 'h' -> a[2];
+					default -> -1;
+				};
+				if (rgb >= 0) {
+					img.setRGB(col + 2, r + 5, 0xFF000000 | rgb); // the model shows columns 3..12
+				}
+			}
 		}
 		return img;
 	}
 
+	// ---------------------------------------------------------------- items
+
+	/** Paper card with an outline, a copper header strip and two filter "rule" lines with copper bullets. */
+	static BufferedImage sortingCard() {
+		String[] art = {
+				"................",
+				"................",
+				"................",
+				"..oooooooooooo..",
+				"..ohhhhhhhhhho..",
+				"..ommmmmmmmmdo..",
+				"..oppppppppppo..",
+				"..opcplllllpso..",
+				"..oppppppppppo..",
+				"..opcpllllppso..",
+				"..oppppppppppo..",
+				"..osssssssssso..",
+				"..oooooooooooo..",
+				"................",
+				"................",
+				"................"};
+		return paint(art, 'o', 0x5A4636, 'h', COPPER[4], 'm', COPPER[2], 'd', COPPER[1], 'p', 0xF2ECDD,
+				's', 0xD6CCB6, 'l', 0x8A7F6B, 'c', COPPER[2]);
+	}
+
+	/** Copper open-end wrench, head top right with the jaw opening diagonally, handle to the bottom left. */
+	static BufferedImage wrench() {
+		boolean[][] solid = new boolean[16][16];
+		double cx = 11, cy = 4.5; // head centre
+		for (int y = 0; y < 16; y++) {
+			for (int x = 0; x < 16; x++) {
+				double dx = x - cx, dy = y - cy;
+				double dist = Math.hypot(dx, dy);
+				// Jaw: a slot 2 px wide running from the centre towards the top right.
+				boolean slot = dx - dy > 0 && Math.abs(dx + dy) < 1.6;
+				boolean head = dist <= 3.3 && !(dist < 1.5 || slot);
+				// Handle: 2 px wide diagonal from the head down to the bottom left.
+				boolean handle = x + y >= 14 && x + y <= 15 && x >= 2 && x <= 9;
+				solid[y][x] = head || handle;
+			}
+		}
+		return shade(solid, 0x6E3622, COPPER);
+	}
+
+	/**
+	 * Turns a silhouette into a lit sprite: outline around it, highlight where the top-left neighbour is empty,
+	 * dark where the bottom-right one is, mid elsewhere.
+	 */
+	static BufferedImage shade(boolean[][] solid, int outline, int[] c) {
+		BufferedImage img = image();
+		for (int y = 0; y < 16; y++) {
+			for (int x = 0; x < 16; x++) {
+				if (solid[y][x]) {
+					boolean litEdge = !at(solid, x - 1, y) || !at(solid, x, y - 1);
+					boolean darkEdge = !at(solid, x + 1, y) || !at(solid, x, y + 1);
+					int tone = litEdge && !darkEdge ? c[4] : darkEdge && !litEdge ? c[1] : c[2];
+					img.setRGB(x, y, 0xFF000000 | tone);
+				} else if (at(solid, x - 1, y) || at(solid, x + 1, y) || at(solid, x, y - 1) || at(solid, x, y + 1)) {
+					img.setRGB(x, y, 0xFF000000 | outline);
+				}
+			}
+		}
+		return img;
+	}
+
+	static boolean at(boolean[][] solid, int x, int y) {
+		return x >= 0 && y >= 0 && x < 16 && y < 16 && solid[y][x];
+	}
+
+	// ---------------------------------------------------------------- helpers
+
+	static BufferedImage paint(String[] art, Object... palette) {
+		BufferedImage img = image();
+		for (int y = 0; y < art.length; y++) {
+			for (int x = 0; x < art[y].length(); x++) {
+				char ch = art[y].charAt(x);
+				for (int i = 0; i < palette.length; i += 2) {
+					if ((Character) palette[i] == ch) {
+						img.setRGB(x, y, 0xFF000000 | (Integer) palette[i + 1]);
+					}
+				}
+			}
+		}
+		return img;
+	}
+
+	static int hash(int x, int y) {
+		int h = x * 73856093 ^ y * 19349663;
+		h ^= h >>> 13;
+		return (h * 0x5bd1e995 >>> 16) & 0xFFFF;
+	}
+
+	static BufferedImage image() {
+		return new BufferedImage(16, 16, BufferedImage.TYPE_INT_ARGB);
+	}
+
 	static BufferedImage mirror(BufferedImage src) {
-		BufferedImage img = new BufferedImage(16, 16, BufferedImage.TYPE_INT_ARGB);
+		BufferedImage img = image();
 		for (int y = 0; y < 16; y++) {
 			for (int x = 0; x < 16; x++) {
 				img.setRGB(15 - x, y, src.getRGB(x, y));
@@ -79,7 +255,7 @@ public class GenTextures {
 	}
 
 	static BufferedImage transpose(BufferedImage src) {
-		BufferedImage img = new BufferedImage(16, 16, BufferedImage.TYPE_INT_ARGB);
+		BufferedImage img = image();
 		for (int y = 0; y < 16; y++) {
 			for (int x = 0; x < 16; x++) {
 				img.setRGB(y, x, src.getRGB(x, y));
@@ -88,59 +264,8 @@ public class GenTextures {
 		return img;
 	}
 
-	/** Faint blue-white glass with two diagonal highlight streaks; every pixel is partly transparent (translucent). */
-	static void glass(String name) throws Exception {
-		BufferedImage img = new BufferedImage(16, 16, BufferedImage.TYPE_INT_ARGB);
-		for (int y = 0; y < 16; y++) {
-			for (int x = 0; x < 16; x++) {
-				int d = (x + y) % 16;
-				int argb = 0x1ED8EEF4;
-				if (d == 9 || d == 10) argb = 0x58F4FCFF;
-				if (d == 12) argb = 0x3CF4FCFF;
-				img.setRGB(x, y, argb);
-			}
-		}
-		write(img, name);
-	}
-
-	/** Paper card with a copper stripe and a few "rule" lines. */
-	static void sortingCard() throws Exception {
-		BufferedImage img = new BufferedImage(16, 16, BufferedImage.TYPE_INT_ARGB);
-		for (int y = 3; y <= 12; y++) {
-			for (int x = 2; x <= 13; x++) {
-				int rgb = 0xEDE6D6;
-				if (x == 2 || y == 3 || x == 13 || y == 12) rgb = 0xA89F8A;
-				else if (y == 4 || y == 5) rgb = COPPER_LIGHT;
-				else if ((y == 7 || y == 9 || y == 11) && x >= 4 && x <= (y == 9 ? 9 : 11)) rgb = 0x6B6457;
-				img.setRGB(x, y, 0xFF000000 | rgb);
-			}
-		}
-		ImageIO.write(img, "png", new File(DIR.replace("block/", "item/") + "sorting_card.png"));
-		System.out.println("wrote sorting_card.png");
-	}
-
-	/** Diagonal copper wrench: open jaw at the top right, handle to the bottom left. */
-	static void wrench() throws Exception {
-		BufferedImage img = new BufferedImage(16, 16, BufferedImage.TYPE_INT_ARGB);
-		int light = 0xFF000000 | COPPER_LIGHT;
-		int dark = 0xFF000000 | COPPER_DARK;
-		for (int i = 2; i <= 10; i++) {
-			img.setRGB(i, 15 - i, light);
-			img.setRGB(i + 1, 15 - i, dark);
-		}
-		int[][] jaw = {{10, 2}, {11, 2}, {12, 3}, {13, 4}, {13, 5}, {12, 6}, {11, 6}, {10, 5}, {9, 4}, {9, 3}, {14, 3}, {14, 6}, {8, 5}};
-		for (int[] p : jaw) {
-			img.setRGB(p[0], p[1], light);
-		}
-		img.setRGB(11, 4, 0);
-		img.setRGB(12, 4, 0);
-		img.setRGB(12, 5, 0);
-		ImageIO.write(img, "png", new File(DIR.replace("block/", "item/") + "pipe_wrench.png"));
-		System.out.println("wrote pipe_wrench.png");
-	}
-
-	static void write(BufferedImage img, String name) throws Exception {
-		ImageIO.write(img, "png", new File(DIR + name + ".png"));
+	static void write(BufferedImage img, String dir, String name) throws Exception {
+		ImageIO.write(img, "png", new File(dir + name + ".png"));
 		System.out.println("wrote " + name + ".png");
 	}
 }

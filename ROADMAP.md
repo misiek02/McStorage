@@ -37,11 +37,11 @@ nothing here is final.
 
 ## 0.4.0 — Look and feel
 
-- [ ] **Real textures** to replace the generated placeholders (`tools/GenTextures.java`): pipe frame and glass
-      for all oxidation stages, connectors, sorting card and wrench.
+- [x] **Real textures** (`tools/GenTextures.java`): bevelled pipe frame with rivets and glass for all oxidation
+      stages, connectors with orange (out) / blue (in) arrows, sorting card and wrench.
 - [ ] **Sounds**: inserting a card, using the wrench, items arriving.
 - [ ] **Particles** when a pipe with items inside is broken.
-- [ ] Mod icon.
+- [x] Mod icon (`tools/GenIcon.java`, rendered from the pipe textures).
 
 ## 1.0.0 — Public release
 
