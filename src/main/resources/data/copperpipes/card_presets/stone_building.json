@@ -1,0 +1,9 @@
+{
+  "name": {
+    "translate": "preset.copperpipes.stone_building"
+  },
+  "icon": "minecraft:stone_bricks",
+  "rules": [
+    "#copperpipes:stone_building"
+  ]
+}

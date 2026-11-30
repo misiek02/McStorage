@@ -1,0 +1,31 @@
+{
+  "values": [
+    "minecraft:redstone_torch",
+    "minecraft:repeater",
+    "minecraft:comparator",
+    "minecraft:piston",
+    "minecraft:sticky_piston",
+    "minecraft:dispenser",
+    "minecraft:dropper",
+    "minecraft:observer",
+    "minecraft:hopper",
+    "minecraft:crafter",
+    "minecraft:redstone_lamp",
+    "minecraft:lever",
+    "#minecraft:buttons",
+    "minecraft:stone_pressure_plate",
+    "minecraft:polished_blackstone_pressure_plate",
+    "minecraft:light_weighted_pressure_plate",
+    "minecraft:heavy_weighted_pressure_plate",
+    "#minecraft:wooden_pressure_plates",
+    "minecraft:target",
+    "minecraft:daylight_detector",
+    "minecraft:tripwire_hook",
+    "minecraft:note_block",
+    "minecraft:sculk_sensor",
+    "minecraft:calibrated_sculk_sensor",
+    "minecraft:powered_rail",
+    "minecraft:detector_rail",
+    "minecraft:activator_rail"
+  ]
+}

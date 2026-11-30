@@ -4,6 +4,8 @@ import java.util.List;
 import net.fabricmc.fabric.api.gametest.v1.GameTest;
 import net.minecraft.core.BlockPos;
 import net.minecraft.core.Direction;
+import net.minecraft.core.registries.BuiltInRegistries;
+import net.minecraft.resources.Identifier;
 import net.minecraft.gametest.framework.GameTestHelper;
 import net.minecraft.server.level.ServerLevel;
 import net.minecraft.world.item.Item;
@@ -214,6 +216,56 @@ public class CopperPipesGameTests {
 		helper.assertTrue(CardFilter.Rule.of(CardFilter.Rule.Kind.MOD, "minecraft", false).orElseThrow().exists(), "the minecraft mod exists");
 		helper.assertFalse(CardFilter.Rule.of(CardFilter.Rule.Kind.TAG, "minecraft:nope", false).orElseThrow().exists(), "unknown tag does not exist");
 		helper.succeed();
+	}
+
+	/** Catches typos in preset files and tags that failed to load (a tag with one bad entry loads as nothing). */
+	@GameTest
+	public void everyPresetRuleExistsAndMatchesSomething(GameTestHelper helper) {
+		helper.assertTrue(CardPresets.all().size() >= 30, "all bundled presets should load, got " + CardPresets.all().size());
+		for (CardPreset preset : CardPresets.all()) {
+			for (String raw : preset.rules()) {
+				CardFilter.Rule rule = CardFilter.Rule.parse(raw).orElseThrow(() -> helper.assertionException("invalid rule " + raw));
+				helper.assertTrue(rule.exists(), raw + " in preset " + preset.icon().getRegisteredName() + " should exist");
+				CardFilter filter = CardFilter.compile(new SortingCard(List.of(raw), 0, false));
+				helper.assertTrue(BuiltInRegistries.ITEM.stream().anyMatch(filter::matches), raw + " should match at least one item");
+			}
+		}
+		helper.succeed();
+	}
+
+	@GameTest
+	public void rawMaterialAndProductPresetsDoNotOverlap(GameTestHelper helper) {
+		CardFilter raw = presetByIcon(helper, Items.COPPER_INGOT);
+		CardFilter building = presetByIcon(helper, item("cut_copper"));
+		CardFilter copperItems = presetByIcon(helper, item("copper_chest"));
+		for (Item item : items("copper_ingot", "raw_copper", "copper_ore", "copper_block")) {
+			helper.assertTrue(raw.matches(item), item + " is a copper raw material");
+			helper.assertFalse(building.matches(item) || copperItems.matches(item), item + " is not a copper product");
+		}
+		for (Item item : items("waxed_oxidized_cut_copper_stairs", "copper_door", "exposed_copper")) {
+			helper.assertTrue(building.matches(item), item + " is a copper building block");
+			helper.assertFalse(raw.matches(item), item + " is not a copper raw material");
+		}
+		for (Item item : items("copper_chest", "weathered_copper_golem_statue", "copper_lantern")) {
+			helper.assertTrue(copperItems.matches(item), item + " is a copper item");
+			helper.assertFalse(raw.matches(item), item + " is not a copper raw material");
+		}
+		helper.assertFalse(copperItems.matches(item("copper_pickaxe")), "copper tools belong to the tools preset");
+		helper.succeed();
+	}
+
+	private static Item item(String name) {
+		return BuiltInRegistries.ITEM.getValue(Identifier.withDefaultNamespace(name));
+	}
+
+	private static List<Item> items(String... names) {
+		return java.util.Arrays.stream(names).map(CopperPipesGameTests::item).toList();
+	}
+
+	private static CardFilter presetByIcon(GameTestHelper helper, Item icon) {
+		CardPreset preset = CardPresets.all().stream().filter(p -> p.icon().value() == icon).findFirst()
+				.orElseThrow(() -> helper.assertionException("no preset with icon " + icon));
+		return CardFilter.compile(new SortingCard(preset.rules(), 0, false));
 	}
 
 	@GameTest

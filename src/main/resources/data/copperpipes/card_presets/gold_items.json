@@ -1,0 +1,9 @@
+{
+  "name": {
+    "translate": "preset.copperpipes.gold_items"
+  },
+  "icon": "minecraft:golden_apple",
+  "rules": [
+    "#copperpipes:gold_items"
+  ]
+}

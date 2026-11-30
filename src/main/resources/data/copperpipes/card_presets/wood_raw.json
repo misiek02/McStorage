@@ -1,0 +1,10 @@
+{
+  "name": {
+    "translate": "preset.copperpipes.wood_raw"
+  },
+  "icon": "minecraft:oak_log",
+  "rules": [
+    "#minecraft:logs",
+    "#minecraft:saplings"
+  ]
+}

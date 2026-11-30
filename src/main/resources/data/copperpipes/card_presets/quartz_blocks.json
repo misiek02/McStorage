@@ -1,0 +1,9 @@
+{
+  "name": {
+    "translate": "preset.copperpipes.quartz_blocks"
+  },
+  "icon": "minecraft:quartz_block",
+  "rules": [
+    "#copperpipes:quartz_blocks"
+  ]
+}

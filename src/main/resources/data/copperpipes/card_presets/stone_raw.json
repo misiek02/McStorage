@@ -1,0 +1,9 @@
+{
+  "name": {
+    "translate": "preset.copperpipes.stone_raw"
+  },
+  "icon": "minecraft:cobblestone",
+  "rules": [
+    "#copperpipes:stone_raw"
+  ]
+}

@@ -1,0 +1,14 @@
+{
+  "name": {
+    "translate": "preset.copperpipes.dirt_sand"
+  },
+  "icon": "minecraft:dirt",
+  "rules": [
+    "#minecraft:dirt",
+    "#c:gravels",
+    "#c:sands",
+    "minecraft:clay",
+    "minecraft:soul_sand",
+    "minecraft:soul_soil"
+  ]
+}

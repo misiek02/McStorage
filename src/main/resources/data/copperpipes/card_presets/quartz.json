@@ -5,7 +5,6 @@
   "icon": "minecraft:quartz",
   "rules": [
     "#c:gems/quartz",
-    "#c:ores/quartz",
-    "minecraft:quartz_block"
+    "#c:ores/quartz"
   ]
 }

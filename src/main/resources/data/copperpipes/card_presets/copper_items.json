@@ -1,0 +1,9 @@
+{
+  "name": {
+    "translate": "preset.copperpipes.copper_items"
+  },
+  "icon": "minecraft:copper_chest",
+  "rules": [
+    "#copperpipes:copper_items"
+  ]
+}

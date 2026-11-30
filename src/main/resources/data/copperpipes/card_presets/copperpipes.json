@@ -1,0 +1,9 @@
+{
+  "name": {
+    "translate": "preset.copperpipes.copperpipes"
+  },
+  "icon": "copperpipes:copper_pipe",
+  "rules": [
+    "@copperpipes"
+  ]
+}

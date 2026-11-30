@@ -1,0 +1,9 @@
+{
+  "name": {
+    "translate": "preset.copperpipes.copper_building"
+  },
+  "icon": "minecraft:cut_copper",
+  "rules": [
+    "#copperpipes:copper_building"
+  ]
+}

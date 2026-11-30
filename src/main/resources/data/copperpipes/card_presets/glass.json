@@ -1,0 +1,10 @@
+{
+  "name": {
+    "translate": "preset.copperpipes.glass"
+  },
+  "icon": "minecraft:glass",
+  "rules": [
+    "#c:glass_blocks",
+    "#c:glass_panes"
+  ]
+}

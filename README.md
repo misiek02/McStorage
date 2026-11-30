@@ -55,8 +55,10 @@ checked against the game), then press **Add** or **Exclude**.
 - **Blacklist** flips the card: it accepts everything except what its rules match.
 - Click an item into the grey slot to see its id, mod and tags as suggestions, and whether the card lets it
   through (✔/✘ and the rule that decided). Shift-click a suggestion to add it as a rule at once.
-- **Presets** adds a ready-made set of rules, e.g. *Gold* = gold ingots, nuggets, blocks, raw gold and ores
-  (but not golden tools). Rules already on the card stay.
+- **Presets** adds a ready-made set of rules. Raw materials and products are separate presets, so one chest
+  can take *Copper: raw materials* (ores, raw copper, nuggets, ingots, blocks) and another *Copper: building
+  blocks* or *Copper: items* (chests, golem statues, lanterns, bars…). Tools and armor have their own presets
+  and are not part of any material's products. Rules already on the card stay.
 - The panel beside the editor lists every item the card currently lets through.
 - Card + paper = two copies of the card. Editing a stack of cards changes only one of them.
 - The `?` button next to the editor opens a legend.
@@ -75,7 +77,9 @@ Presets come from datapacks, so a modpack or a world can add its own: put a file
 ```
 
 `name` is a text component (a plain string, or `{"translate": "..."}`); `rules` use the stored rule syntax:
-`#tag`, `namespace:item`, `@modid`, and `!` in front to exclude.
+`#tag`, `namespace:item`, `@modid`, and `!` in front to exclude. A card holds up to 32 rules; for longer lists
+put the items in an item tag and use that tag as the rule. The bundled product presets do this: their items
+are in `data/copperpipes/tags/item/` (e.g. `#copperpipes:stone_building`), so a datapack can extend them.
 
 ### Pipe wrench
 

@@ -1,0 +1,19 @@
+{
+  "name": {
+    "translate": "preset.copperpipes.wood_products"
+  },
+  "icon": "minecraft:oak_planks",
+  "rules": [
+    "#minecraft:planks",
+    "#minecraft:wooden_slabs",
+    "#minecraft:wooden_stairs",
+    "#minecraft:wooden_fences",
+    "#minecraft:fence_gates",
+    "#minecraft:wooden_doors",
+    "#minecraft:wooden_trapdoors",
+    "#minecraft:signs",
+    "#minecraft:hanging_signs",
+    "#minecraft:wooden_buttons",
+    "#minecraft:wooden_pressure_plates"
+  ]
+}
