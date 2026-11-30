@@ -5,6 +5,16 @@ nothing here is final.
 
 ## 0.2.0 — Control and insight
 
+- [ ] **Card presets**: a "Presets" button in the card editor with ready-made rule sets (gold, iron, copper,
+      diamonds, ores, wood, stone, food, tools, armor, mob drops, redstone…). Picking one fills in its
+      rules, e.g. Gold → `#c:ingots/gold`, `#c:nuggets/gold`, `#c:storage_blocks/gold`,
+      `#c:raw_materials/gold`, `#c:storage_blocks/raw_gold`, `#c:ores/gold`. Presets are JSON files in a
+      datapack (`data/copperpipes/card_presets/*.json`), so players and modpacks can add their own without code.
+- [ ] **Match preview in the card editor**:
+      - "Matches: N items" with a grid of item icons, so it is clear what the card lets through.
+      - A test slot: put an item in it to see ✔/✘ and the rule that decided.
+      - Clickable tags from the ghost slot: clicking a tag adds it as a rule.
+
 - [ ] **Fix: waterlogged pipes**: a pipe or connector placed in water removes the water from its block, so
       there is a dry gap around the pipe. Pipes and connectors should be waterloggable like vanilla
       copper grates (a `waterlogged` property, water stays around the pipe and keeps flowing). Items keep
