@@ -81,6 +81,31 @@ public class CopperPipesGameTests {
 		});
 	}
 
+	/**
+	 * A row of barrels with connectors on top and no pipes: the connectors touch each other, so items must pass
+	 * through the nearer inlets to reach the farther ones.
+	 */
+	@GameTest(maxTicks = 200)
+	public void itemsPassThroughAdjacentConnectors(GameTestHelper helper) {
+		for (int x = 1; x <= 4; x++) {
+			helper.setBlock(new BlockPos(x, 1, 4), Blocks.BARREL);
+			Block connector = x == 1 ? ModBlocks.OUTLET_CONNECTOR : ModBlocks.INLET_CONNECTOR;
+			helper.setBlock(new BlockPos(x, 2, 4), connector.defaultBlockState().setValue(ConnectorBlock.FACING, Direction.DOWN));
+		}
+		reconnect(helper);
+		// x=2 has no card (overflow), x=3 takes stone, x=4 takes dirt.
+		setCard(helper, new BlockPos(3, 2, 4), new SortingCard(List.of("minecraft:stone"), 0, false));
+		setCard(helper, new BlockPos(4, 2, 4), new SortingCard(List.of("minecraft:dirt"), 0, false));
+		fill(helper, new BlockPos(1, 1, 4), new ItemStack(Items.STONE, 16), new ItemStack(Items.DIRT, 16),
+				new ItemStack(Items.COBBLESTONE, 16));
+
+		helper.succeedWhen(() -> {
+			helper.assertTrue(count(helper, new BlockPos(3, 1, 4), Items.STONE) == 16, "stone passes the overflow inlet");
+			helper.assertTrue(count(helper, new BlockPos(4, 1, 4), Items.DIRT) == 16, "dirt passes two inlets");
+			helper.assertTrue(count(helper, new BlockPos(2, 1, 4), Items.COBBLESTONE) == 16, "cobblestone goes to overflow");
+		});
+	}
+
 	// ---------------------------------------------------------------- sorting (milestone 7)
 
 	@GameTest(maxTicks = 200)
@@ -307,12 +332,14 @@ public class CopperPipesGameTests {
 	/** setBlock skips placement logic, so compute the connection properties like a player placement would. */
 	private static void reconnect(GameTestHelper helper) {
 		ServerLevel level = helper.getLevel();
-		for (int x = 0; x < 8; x++) {
-			for (int z = 0; z < 8; z++) {
-				BlockPos pos = helper.absolutePos(new BlockPos(x, 1, z));
-				var state = level.getBlockState(pos);
-				if (state.hasProperty(PipeConnections.PROPERTY_BY_DIRECTION.get(Direction.NORTH))) {
-					level.setBlock(pos, PipeConnections.withConnections(level, pos, state), Block.UPDATE_ALL);
+		for (int y = 1; y <= 2; y++) {
+			for (int x = 0; x < 8; x++) {
+				for (int z = 0; z < 8; z++) {
+					BlockPos pos = helper.absolutePos(new BlockPos(x, y, z));
+					var state = level.getBlockState(pos);
+					if (state.hasProperty(PipeConnections.PROPERTY_BY_DIRECTION.get(Direction.NORTH))) {
+						level.setBlock(pos, PipeConnections.withConnections(level, pos, state), Block.UPDATE_ALL);
+					}
 				}
 			}
 		}

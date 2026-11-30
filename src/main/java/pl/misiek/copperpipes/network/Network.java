@@ -166,10 +166,7 @@ final class Network {
 				continue;
 			}
 			BlockState state = level.getBlockState(BlockPos.of(pos));
-			// Items stop at inlets; they don't flow through them to other pipes.
-			if (pos != outlet && state.getBlock() instanceof InletConnectorBlock) {
-				continue;
-			}
+			// Connectors pass items on like pipes, so chests whose connectors touch each other form a network.
 			for (Direction direction : Direction.values()) {
 				if (!PipeConnections.isConnected(state, direction)) {
 					continue;
